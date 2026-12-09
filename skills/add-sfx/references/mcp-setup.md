@@ -8,44 +8,48 @@ Gives your agent all 35 free CC0 sound effects (`search_sfx`) **plus** custom AI
 
 ### Claude (Web & Desktop)
 
-Open **Settings → Connectors → Add custom connector** and enter:
+Add in one click: `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Woven%20SFX&connectorUrl=https%3A%2F%2Fmcp.woven.video%2Fsfx`
 
-- **Name:** `Woven SFX`
-- **Remote MCP server URL:** `https://mcp.woven.video/sfx`
+Or add it by hand on claude.ai or in the Claude desktop app:
 
-Complete the Woven OAuth prompt when prompted.
+1. Open **Plugins → Add → Add custom connector**.
+2. Name it `Woven SFX`, paste `https://mcp.woven.video/sfx`, and choose **Continue**.
+3. Sign in to your Woven account in the window that opens.
+4. In a chat, choose **+ → Plugins → Woven SFX**.
 
 ### ChatGPT
 
-Open **Settings → Apps & Connectors → Create** (Developer mode) and enter:
+On chatgpt.com:
 
-- **MCP Server URL:** `https://mcp.woven.video/sfx`
-- **Authentication:** OAuth
+1. Open **Plugins → Add → Add custom MCP server**.
+2. Name it `Woven SFX`, paste `https://mcp.woven.video/sfx` under **Connection**, and leave **Authentication** on **OAuth**.
+3. Tick **I understand and want to continue**, choose **Create as a plugin**, and sign in to Woven when prompted.
+4. In a chat, type `@Woven SFX`.
 
 ### Claude Code
 
-Run once in your terminal:
+Run once in Terminal to add Woven SFX across every repo:
 
 ```bash
-claude mcp add --transport http woven-sfx https://mcp.woven.video/sfx
+claude mcp add --transport http --scope user woven-sfx https://mcp.woven.video/sfx
 ```
 
-Then run `/mcp` in Claude Code to complete OAuth sign-in.
+Start Claude Code, type `/mcp`, pick `woven-sfx`, and sign in to Woven in your browser. (If you already added Woven SFX on claude.ai, Claude Code picks it up automatically.)
 
 ### Codex
 
-Add to `~/.codex/config.toml`:
+Run in Terminal:
 
-```toml
-[mcp_servers.woven_sfx]
-url = "https://mcp.woven.video/sfx"
+```bash
+codex mcp add woven-sfx --url https://mcp.woven.video/sfx
+codex mcp login woven-sfx
 ```
 
-Restart Codex and sign in when prompted.
+Sign in to Woven in your browser when prompted.
 
-### Cursor
+### Cursor & Other Agents
 
-Add to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project):
+Add to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project), or your agent's `mcp.json`:
 
 ```json
 {
@@ -57,7 +61,7 @@ Add to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project):
 }
 ```
 
-Restart Cursor and complete OAuth sign-in.
+Restart your agent and complete OAuth sign-in.
 
 ### Verify Hosted Tools
 
