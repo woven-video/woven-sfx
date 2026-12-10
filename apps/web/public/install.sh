@@ -50,11 +50,21 @@ Installed to ./.agents/skills/add-sfx. For another agent, run one of:
   Claude Code: npx skills add woven-video/skills --skill add-sfx --agent claude-code -y
   Cursor:      npx skills add woven-video/skills --skill add-sfx --agent cursor -y
 
-Next: add the MCP server (required for sfx_* tools)
+Next: connect the hosted SFX MCP server (free library + custom AI SFX generation)
 
-  Cursor:         ~/.cursor/mcp.json
-  Claude Code:    .mcp.json in your project
-  Claude Desktop: Settings → Developer → MCP
+  Claude Code:
+    claude mcp add --transport http --scope user woven-sfx https://mcp.woven.video/sfx
+    Then run /mcp, pick woven-sfx, and sign in to Woven (no subscription required).
+
+  Codex:
+    codex mcp add woven-sfx --url https://mcp.woven.video/sfx
+    codex mcp login woven-sfx
+
+  ChatGPT & other clients:
+    Add custom MCP server URL: https://mcp.woven.video/sfx (OAuth)
+
+Optional offline fallback (35 free catalog sounds only, no sign-in):
+  Cursor (~/.cursor/mcp.json) or Claude Code (.mcp.json):
 
 {
   "mcpServers": {
@@ -65,8 +75,7 @@ Next: add the MCP server (required for sfx_* tools)
   }
 }
 
-Merge into existing mcpServers if needed. Restart your agent.
-
-Full paths: ./.agents/skills/add-sfx/references/mcp-setup.md
+Full docs:  https://www.woven.video/docs
+Web studio: https://www.woven.video/sfx
 Catalog:    https://www.woven.video/sfx/catalog.json
 EOF

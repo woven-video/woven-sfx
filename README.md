@@ -1,48 +1,90 @@
 # Woven SFX
 
-Agent-first, open-source sound effects registry for video editing workflows.
+Sound effects studio, open CC0 catalog, and MCP connector for video editing workflows and AI agents — by [Woven](https://www.woven.video).
 
-**Site:** [www.woven.video/sfx](https://www.woven.video/sfx) · **Skill:** [skills.sh/woven-video/skills/add-sfx](https://skills.sh/woven-video/skills/add-sfx)
+**Studio & Catalog:** [www.woven.video/sfx](https://www.woven.video/sfx) · **Hosted MCP:** `https://mcp.woven.video/sfx` · **Agent Guide:** [www.woven.video/sfx/agents.md](https://www.woven.video/sfx/agents.md) · **Skill:** [skills.sh/woven-video/skills/add-sfx](https://skills.sh/woven-video/skills/add-sfx)
 
-## Install
+## What Woven SFX includes
+
+- **35 free CC0 `.wav` sound effects:** Whooshes, clicks, camera shutters, dings, impacts, pops, glitches, applause, gasps, and typing — free for any commercial or personal video, no account required.
+- **Custom AI sound effect studio:** Generate any custom sound effect in your browser at [www.woven.video/sfx](https://www.woven.video/sfx) or through your AI app (`$0.05` up to 5 seconds, `+$0.01/s` up to 30 seconds, paid from your Woven balance — no subscription required).
+- **Hosted OAuth MCP connector (`https://mcp.woven.video/sfx`):** Works in Claude, ChatGPT, Claude Code, Codex, and Cursor with `search_sfx` (free), `quote_sfx`, `generate_sfx`, and `list_my_sfx`, plus an inline waveform player in chat apps.
+- **Open-source local stdio fallback (`woven-sfx-mcp`):** Offline/no-sign-in MCP server (`npx -y woven-sfx-mcp`) for searching and caching the 35 CC0 catalog `.wav` files directly into `./sounds/sfx/`.
+
+## Quick start (Hosted MCP + Skill)
+
+### 1. Connect the hosted MCP server
+
+Add `https://mcp.woven.video/sfx` to your AI app (see [skills/add-sfx/references/mcp-setup.md](skills/add-sfx/references/mcp-setup.md) for Claude, ChatGPT, Codex, and Cursor):
+
+```bash
+claude mcp add --transport http woven-sfx https://mcp.woven.video/sfx
+```
+
+Tools available once connected:
+
+```js
+search_sfx({ query: "camera shutter", limit: 5 })             // Free CC0 catalog
+quote_sfx({ duration_seconds: 2 })                            // Check exact price & balance
+generate_sfx({ prompt: "crisp wooden desk knock", duration_seconds: 1 }) // Custom AI SFX
+list_my_sfx({ limit: 20 })                                    // Reuse generated sounds
+```
+
+### 2. Install the `add-sfx` agent skill
 
 ```bash
 npx skills add woven-video/skills --skill add-sfx
 ```
 
-The CLI will ask where to install. For a non-interactive install, add `--agent codex -y`, `--agent claude-code -y`, or `--agent cursor -y`. Then add the MCP server (see `skills/add-sfx/references/mcp-setup.md`) and pull sounds into your project:
+For a non-interactive install, add `--agent codex -y`, `--agent claude-code -y`, or `--agent cursor -y`.
 
-```bash
-cd your-reel-project
-bash ./.agents/skills/add-sfx/scripts/pull-library.sh
+## Offline / No-Sign-In Fallback (Local stdio `woven-sfx-mcp`)
+
+If you only need the 35 free CC0 `.wav` files with no account:
+
+```json
+{
+  "mcpServers": {
+    "woven-sfx": {
+      "command": "npx",
+      "args": ["-y", "woven-sfx-mcp"]
+    }
+  }
+}
 ```
 
-Sounds land in `./sounds/sfx/` by default, or wherever `sfx-library` points in `.claude/project.md`.
-
-Search and pull sounds from an agent:
+Then search and pull sounds into `./sounds/sfx/` (or wherever `WOVEN_SFX_LIBRARY` / `.claude/project.md` points):
 
 ```js
 sfx_search({ query: "camera shutter", limit: 5 })
 sfx_pull({ id: "camera-shutter-release" })
 ```
 
-**Advanced:** `curl -fsSL https://www.woven.video/sfx/install.sh | bash` — skill + library + MCP instructions in one shot.
+Or pull the entire CC0 library locally in one command:
 
-## Monorepo layout
+```bash
+cd your-reel-project
+bash ./.agents/skills/add-sfx/scripts/pull-library.sh
+```
+
+**One-shot script:** `curl -fsSL https://www.woven.video/sfx/install.sh | bash`
+
+## Repository layout
 
 ```
 woven-sfx/
 ├── skills/
-│   └── add-sfx/      # Skill source — sync to woven-video/skills for skills.sh
-├── apps/
-│   └── web/          # Astro SFX app mounted at www.woven.video/sfx
+│   └── add-sfx/      # Skill source — synced to woven-video/skills and woven-video/public/sfx/skill.md
 ├── packages/
 │   ├── core/         # Catalog search and pull helpers
-│   └── mcp/          # stdio MCP server
-├── catalog/          # Sound metadata (JSON)
-├── sounds/           # Source .wav files
-└── scripts/          # Build catalog, generate peaks, install
+│   └── mcp/          # Local stdio MCP server (woven-sfx-mcp)
+├── catalog/          # Open CC0 sound metadata (JSON)
+├── sounds/           # Source CC0 .wav files (served from https://assets.sfx.woven.video/sfx/*)
+├── apps/web/public/  # Synced catalog.json, peaks/*.json, skill.md, install.sh
+└── scripts/          # Build catalog, generate peaks, sync skill
 ```
+
+> **Note:** The web studio at `https://www.woven.video/sfx` is now hosted natively in `woven-video` and syncs the 35 CC0 catalog items, peaks, `skill.md`, and `install.sh` from this repository.
 
 ## Development
 
@@ -50,81 +92,14 @@ woven-sfx/
 pnpm install
 pnpm build
 pnpm test
-pnpm sync:skill      # copy SKILL.md → apps/web/public/skill.md
-pnpm sync:skills-repo  # copy skill → ../woven-video-skills for skills.sh
-pnpm seed:sounds     # generate v0 placeholder .wav files (replace with finals later)
+pnpm sync:skill        # copy SKILL.md -> apps/web/public/skill.md
+pnpm sync:skills-repo  # copy skill -> ../woven-video-skills for skills.sh
+pnpm build:catalog     # rebuild catalog.json from catalog/ + sounds/
+pnpm generate:peaks    # regenerate apps/web/public/peaks/*.json
 pnpm update:durations
-pnpm generate:peaks
-```
-
-### Local site
-
-**Why Astro?** Static landing page (hero, catalog, docs) built to `dist/` and served by the Cloudflare Worker alongside `catalog.json` and peaks. React islands handle the interactive catalog. Astro keeps the marketing shell fast and deployable as static assets.
-
-**Audio lives in R2 only** — catalog URLs point directly at the public R2 custom domain `https://assets.sfx.woven.video/sfx/*`. Local dev and production use the same public asset URLs.
-
-```bash
-# UI work (most of the time): Astro HMR, audio loaded from assets.sfx.woven.video
-cd apps/web && pnpm dev:ui
-
-# Full Worker/static-assets stack locally (needs wrangler login)
-cd apps/web && pnpm dev
-```
-
-### Ship checklist
-
-```bash
-# 1. Auth (one-time)
-wrangler login
-npm login
-
-# 2. Create R2 bucket for sound files
-wrangler r2 bucket create woven-sfx
-
-# 3. Upload .wav files to R2 (served at assets.sfx.woven.video/sfx/*)
-pnpm upload:r2
-
-# 4. Publish MCP to npm
-cd packages/mcp && npm publish --access public
-
-# 5. Deploy landing (Workers — catalog, peaks, site; not .wav files)
-cd apps/web && pnpm deploy
-```
-
-### Waveform peaks
-
-```bash
-pnpm generate:peaks
-```
-
-Writes `apps/web/public/peaks/{id}.json` for every catalog sound. When `sounds/{id}.wav` files exist and [audiowaveform](https://github.com/bbc/audiowaveform) is installed (`brew install audiowaveform`), peaks are generated from the audio. Otherwise the script emits deterministic 32-bar synthetic peaks derived from each sound id.
-
-**Source:** Real files copied from `Woven.app/Contents/Resources/Remotion/shared-assets/sfx/` (woven-harness bundle). `pnpm seed:sounds` is only a dev fallback if that path is unavailable.
-
-## Deploy (Cloudflare)
-
-The landing page deploys to Cloudflare Workers via [Wrangler](https://developers.cloudflare.com/workers/wrangler/). Config lives in `apps/web/wrangler.jsonc` (static assets from `dist/`).
-
-### Site
-
-```bash
-cd apps/web
-pnpm install
-pnpm deploy
-```
-
-`pnpm preview` builds and runs `wrangler dev` locally. After deploy, route the SFX app through `www.woven.video/sfx`; keep the old landing host configured as a redirect.
-
-### Sound files (R2)
-
-WAV files live in R2 only and are served directly from the public R2 custom domain `assets.sfx.woven.video`. Landing, `catalog.json`, and peaks deploy with Workers static assets.
-
-```bash
-pnpm upload:r2   # uploads sounds/*.wav → R2
-cd apps/web && pnpm deploy
 ```
 
 ## License
 
 - Code: [MIT](LICENSE)
-- Sounds: [CC0 1.0](SOUNDS_LICENSE)
+- Catalog sounds: [CC0 1.0](SOUNDS_LICENSE)
